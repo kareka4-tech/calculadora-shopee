@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopeeCalc Pro - Calculadora de Lucro & ROAS</title>
+    <style>
+        :root {
+            --shopee-primary: #EE4D2D;
+            --shopee-dark: #D73211;
+            --shopee-light: #FF6533;
+            --shopee-bg: #FFF5F2;
+            --dark: #1a1a2e;
+            --dark-card: #16213e;
+            --dark-surface: #0f3460;
+            --accent: #e94560;
+            --success: #00c853;
+            --warning: #ffab00;
+            --info: #2979ff;
+            --text-light: #f0f0f0;
+            --text-muted: #a0a0b0;
+            --glass: rgba(255,255,255,0.05);
+            --glass-border: rgba(255,255,255,0.1);
+            --shadow: 0 20px 60px rgba(0,0,0,0.3);
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, rgba(238,77,45,0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(233,69,96,0.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 50%, rgba(15,52,96,0.3) 0%, transparent 70%);
+            animation: bgFloat 20s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, -2%) rotate(1deg); }
+            66% { transform: translate(-1%, 1%) rotate(-1deg); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--shopee-primary), var(--shopee-dark));
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 30px rgba(238,77,45,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            backdrop-filter: blur(5px);
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header h1 span {
+            font-weight: 300;
+            opacity: 0.8;
+            font-size: 0.85rem;
+            display: block;
+        }
+
+        .header-badge {
+            background: rgba(255,255,255,0.15);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            background: var(--dark-card);
+            padding: 8px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab:hover {
+            color: var(--text-light);
+            background: var(--glass);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--shopee-primary), var(--shopee-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(238,77,45,0.4);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--dark-card);
+            border-radius: var(--radius);
+            padding: 28px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.4);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .card-icon.orange { background: rgba(238,77,45,0.15); }
+        .card-icon.blue { background: rgba(41,121,255,0.15); }
+        .card-icon.green { background: rgba(0,200,83,0.15); }
+        .card-icon.purple { background: rgba(156,39,176,0.15); }
+        .card-icon.yellow { background: rgba(255,171,0,0.15); }
+        .card-icon.red { background: rgba(233,69,96,0.15); }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .card-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 7px;
+            font-weight: 500;
+        }
+
+        .form-group label .required {
+            color: var(--accent);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper .prefix,
+        .input-wrapper .suffix {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .input-wrapper .prefix { left: 14px; }
+        .input-wrapper .suffix { right: 14px; }
+
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 13px 16px;
+            background: var(--dark);
+            border: 1.5px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            border-color: var(--shopee-primary);
+            box-shadow: 0 0 0 3px rgba(238,77,45,0.15);
+        }
+
+        .input-wrapper.has-prefix input {
+            padding-left: 42px;
+        }
+
+        .input-wrapper.has-suffix input {
+            padding-right: 42px;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23a0a0b0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--shopee-primary), var(--shopee-dark));
+            color: white;
+            box-shadow: 0 4px 20px rgba(238,77,45,0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(238,77,45,0.5);
+        }
+
+        .btn-secondary {
+            background: var(--glass);
+            color: var(--text-light);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #009624);
+            color: white;
+            box-shadow: 0 4px 20px rgba(0,200,83,0.3);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        /* Results Dashboard */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: var(--dark);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            border-color: var(--shopee-primary);
+            transform: scale(1.02);
+        }
+
+        .metric-card .metric-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .metric-card .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 6px 0;
+        }
+
+        .metric-card .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-card.profit .metric-value { color: var(--success); }
+        .metric-card.loss .metric-value { color: var(--accent); }
+        .metric-card.neutral .metric-value { color: var(--info); }
+        .metric-card.warning .metric-value { color: var(--warning); }
+
+        /* Breakdown Table */
+        .breakdown {
+            margin-top: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--glass-border);
+            transition: background 0.2s ease;
+        }
+
+        .breakdown-row:last-child {
+            border-bottom: none;
+        }
+
+        .breakdown-row:hover {
+            background: var(--glass);
+        }
+
+        .breakdown-row.total {
+            background: rgba(238,77,45,0.08);
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .breakdown-row .label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+        }
+
+        .breakdown-row .value {
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .breakdown-row .value.negative { color: var(--accent); }
+        .breakdown-row .value.positive { color: var(--success); }
+
+        /* ROAS Section */
+        .roas-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(238,77,45,0.1), rgba(233,69,96,0.05));
+            border-radius: 16px;
+            border: 1px solid rgba(238,77,45,0.2);
+            margin: 20px 0;
+        }
+
+        .roas-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--shopee-primary), var(--shopee-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .roas-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .roas-status {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+
+        .roas-status.excellent { background: rgba(0,200,83,0.15); color: var(--success); }
+        .roas-status.good { background: rgba(41,121,255,0.15); color: var(--info); }
+        .roas-status.warning { background: rgba(255,171,0,0.15); color: var(--warning); }
+        .roas-status.bad { background: rgba(233,69,96,0.15); color: var(--accent); }
+
+        /* Progress Bar */
+        .progress-container {
+            margin: 15px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--dark);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.8s ease;
+            background: linear-gradient(90deg, var(--shopee-primary), var(--shopee-light));
+        }
+
+        /* Scenario Comparison */
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .scenario-card {
+            background: var(--dark);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+
+        .scenario-card.pessimist { border-color: rgba(233,69,96,0.3); }
+        .scenario-card.realist { border-color: rgba(255,171,0,0.3); }
+        .scenario-card.optimist { border-color: rgba(0,200,83,0.3); }
+
+        .scenario-card h4 {
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            cursor: help;
+            margin-left: 6px;
+        }
+
+        .tooltip .tip-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .tooltip .tip-text {
+            display: none;
+            position: absolute;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark-surface);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            color: var(--text-light);
+            border: 1px solid var(--glass-border);
+            z-index: 10;
+        }
+
+        .tooltip:hover .tip-text {
+            display: block;
+        }
+
+        /* Chart placeholder */
+        .chart-container {
+            background: var(--dark);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid var(--glass-border);
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            height: 160px;
+            padding: 20px 10px 0;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .bar-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            max-width: 60px;
+        }
+
+        .bar {
+            width: 100%;
+            border-radius: 6px 6px 0 0;
+            transition: height 0.8s ease;
+            min-height: 4px;
+        }
+
+        .bar-label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .bar-value {
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Saved Products */
+        .product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: var(--dark);
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.2s ease;
+        }
+
+        .product-item:hover {
+            border-color: var(--shopee-primary);
+        }
+
+        .product-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .product-info p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.78rem;
+            border-radius: 8px;
+        }
+
+        .btn-danger {
+            background: rgba(233,69,96,0.15);
+            color: var(--accent);
+            border: 1px solid rgba(233,69,96,0.3);
+        }
+
+        /* Alert boxes */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            margin: 15px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .alert-info {
+            background: rgba(41,121,255,0.1);
+            border: 1px solid rgba(41,121,255,0.2);
+            color: #90caf9;
+        }
+
+        .alert-warning {
+            background: rgba(255,171,0,0.1);
+            border: 1px solid rgba(255,171,0,0.2);
+            color: #ffe082;
+        }
+
+        .alert-success {
+            background: rgba(0,200,83,0.1);
+            border: 1px solid rgba(0,200,83,0.2);
+            color: #a5d6a7;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            .tabs {
+                justify-content: center;
+            }
+            .tab {
+                padding: 10px 16px;
+                font-size: 0.82rem;
+            }
+            .results-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .roas-value {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body { background: white; color: black; }
+            .header, .tabs, .btn-group { display: none; }
+            .card { border: 1px solid #ddd; box-shadow: none; }
+        }
+
+        .hidden { display: none !important; }
+
+        .section-divider {
+            height: 1px;
+            background: var(--glass-border);
+            margin: 20px 0;
+        }
+
+        .inline-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .inline-fields {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .tag-shopee {
+            background: rgba(238,77,45,0.15);
+            color: var(--shopee-light);
+        }
+
+        .watermark {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 40px;
+        }
+
+        .watermark a {
+            color: var(--shopee-primary);
+            text-decoration: none;
+        }
+
+        /* Animations */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .slide-up {
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-left">
+        <div class="logo">🛒</div>
+        <h1>ShopeeCalc Pro <span>Calculadora de Lucro, Custos & ROAS</span></h1>
+    </div>
+    <div class="header-badge">📊 v2.0 • Shopee Brasil 2026</div>
+</header>
+
+<div class="container">
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('calculator')">📊 Calculadora</button>
+        <button class="tab" onclick="switchTab('roas')">🎯 ROAS & Ads</button>
+        <button class="tab" onclick="switchTab('scenarios')">📈 Cenários</button>
+        <button class="tab" onclick="switchTab('pricing')">💲 Precificação</button>
+        <button class="tab" onclick="switchTab('saved')">📁 Salvos</button>
+    </div>
+
+    <!-- TAB 1: CALCULADORA PRINCIPAL -->
+    <div id="tab-calculator" class="tab-content active">
+        <div class="grid">
+            <!-- Produto & Custos -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon orange">📦</div>
+                    <div>
+                        <div class="card-title">Produto & Custos</div>
+                        <div class="card-subtitle">Informações básicas do item</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Nome do Produto <span class="required">*</span></label>
+                    <input type="text" id="productName" placeholder="Ex: Camiseta Algodão Premium">
+                </div>
+
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Preço de Venda <span class="required">*</span>
+                            <span class="tooltip"><span class="tip-icon">?</span><span class="tip-text">Preço final ao consumidor na Shopee</span></span>
+                        </label>
+                        <div class="input-wrapper has-prefix">
+                            <span class="prefix">R$</span>
+                            <input type="number" id="salePrice" step="0.01" min="0" placeholder="0,00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Custo de Aquisição <span class="required">*</span>
+                            <span class="tooltip"><span class="tip-icon">?</span><span class="tip-text">Quanto você pagou pelo produto (fornecedor)</span></span>
+                        </label>
+                        <div class="input-wrapper has-prefix">
+                            <span class="prefix">R$</span>
+                            <input type="number" id="acquisitionCost" step="0.01" min="0" placeholder="0,00">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Embalagem (R$)</label>
+                        <div class="input-wrapper has-prefix">
+                            <span class="prefix">R$</span>
+                            <input type="number" id="packagingCost" step="0.01" min="0" value="2.50">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Etiqueta / Tag (R$)</label>
+                        <div class="input-wrapper has-prefix">
+                            <span class="prefix">R$</span>
+                            <input type="number" id="labelCost" step="0.01" min="0" value="0.50">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Frete (custo vendedor)
+                            <span class="tooltip"><span class="tip-icon">?</span><span class="tip-text">Valor que VOCÊ paga de frete. Se frete grátis Shopee, coloque 0</span></span>
+                        </label>
+                        <div class="input-wrapper has-prefix">
+                            <span class="prefix">R$</span>
+                            <input type="number" id="shippingCost" step="0.01" min="0" value="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Volume Mensal (unid.)</label>
+                        <input type="number" id="monthlyVolume" min="1" value="100">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Taxas Shopee -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon red">🏷️</div>
+                    <div>
+                        <div class="card-title">Taxas Shopee</div>
+                        <div class="card-subtitle">Comissões e taxas da plataforma</div>
+                    </div>
+                    <span class="tag tag-shopee">SHOPEE</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Categoria do Produto</label>
+                    <select id="shopeeCategory" onchange="updateCategoryFees()">
+                        <option value="14">Moda Feminina (14%)</option>
+                        <option value="14">Moda Masculina (14%)</option>
+                        <option value="16">Eletrônicos (16%)</option>
+                        <option value="14">Casa & Decoração (14%)</option>
+                        <option value="16">Beleza & Saúde (16%)</option>
+                        <option value="14">Brinquedos & Games (14%)</option>
+                        <option value="16">Esportes & Lazer (16%)</option>
+                        <option value="18">Smartphones & Tablets (18%)</option>
+                        <option value="14">Alimentos & Bebidas (14%)</option>
+                        <option value="16">Pet Shop (16%)</option>
+                        <option value="20">Personalizado / Outro (20%)</option>
+                    </select>
+                </div>
+
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Comissão (%)
+                            <span class="tooltip"><span class="tip-icon">?</span><span class="tip-text">Taxa de comissão Shopee por categoria</span></span>
+                        </label>
+                        <div class="input-wrapper has-suffix">
+                            <input type="number" id="commissionRate" step="0.1" min="0" max="30" value="14">
+                            <span class="suffix">%</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Taxa de Transação (%)
+                            <span class="tooltip"><span class="tip-icon">?</span><span class="tip-text">Taxa fixa de transação Shopee (~4%)</span></span>
+                        </label>
+                        <div class="input-wrapper has-suffix">
+                            <input type="number" id="transactionFee" step="0.1" min="0" max="10" value="4">
+                            <span class="suffix">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Taxa de Serviço (%)
+                            <span class="tooltip"><span class="tip-icon">?</span><span class="tip-text">Programa Frete Grátis / Cashback Shopee</span></span>
+                        </label>
+                        <div class="input-wrapper has-suffix">
+                            <input type="number" id="serviceFee" step="0.1" min="0" max="10" value="6">
+                            <span class="suffix">%</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Imposto / Simples (%)
+                            <span class="tooltip"><span class="tip-icon">?</span><span class="tip-text">Alíquota do seu regime tributário (MEI: ~6%, Simples: 6-15%)</span></span>
+                        </label>
+                        <div class="input-wrapper has-suffix">
+                            <input type="number" id="taxRate" step="0.1" min="0" max="30" value="6">
+                            <span class="suffix">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Taxa Fixa por Item (itens abaixo de R$10)
+                        <span class="tooltip"><span class="tip-icon">?</span><span class="tip-text">Shopee cobra R$4 fixos em itens com preço ≤ R$10</span></span>
+                    </label>
+                    <div class="input-wrapper has-prefix">
+                        <span class="prefix">R$</span>
+                        <input type="number" id="fixedFee" step="0.01" min="0" value="0">
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <span>ℹ️</span>
+                    <span>As taxas Shopee 2026: Comissão (14-20%) + Transação (4%) + Serviço (6% se aderir ao programa). Total pode chegar a ~30%.</span>
+                </div>
+            </div>
+
+            <!-- Custos Fixos -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon blue">🏢</div>
+                    <div>
+                        <div class="card-title">Custos Fixos Mensais</div>
+                        <div class="card-subtitle">Despesas operacionais recorrentes</div>
+                    </div>
+                </div>
+
+                <div id="fixedCostsList">
+                    <div class="inline-fields" style="margin-bottom:10px">
+                        <div class="form-group">
+                            <label>Descrição</label>
+                            <input type="text" class="fc-desc" placeholder="Ex: Internet, Aluguel...">
+                        </div>
+                        <div class="form-group">
+                            <label>Valor (R$)</label>
+                            <div class="input-wrapper has-prefix">
+                                <span class="prefix">R$</span>
+                                <input type="number" class="fc-value" step="0.01" min="0" value="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary btn-sm" onclick="addFixedCost()" style="margin-top:10px">➕ Adicionar Custo Fixo</button>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+                <div style="font-size:48px; margin-bottom:15px;">🧮</div>
+                <h3 style="margin-bottom:8px;">Pronto para calcular?</h3>
+                <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:24px;">Preencha os campos ao lado e clique em calcular para ver a análise completa de lucro.</p>
+                <div class="btn-group" style="justify-content:center;">
+                    <button class="btn btn-primary" onclick="calculate()">📊 Calcular Lucro</button>
+                    <button class="btn btn-success" onclick="saveProduct()">💾 Salvar</button>
+                    <button class="btn btn-secondary" onclick="clearAll()">🗑️ Limpar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTADOS -->
+        <div id="resultsSection" class="hidden" style="margin-top:30px;">
+            <div class="card slide-up">
+                <div class="card-header">
+                    <div class="card-icon green">📊</div>
+                    <div>
+                        <div class="card-title">Resultado da Análise — <span id="resultProductName">Produto</span></div>
+                        <div class="card-subtitle">Análise completa de rentabilidade</div>
+                    </div>
+                </div>
+
+                <!-- Métricas principais -->
+                <div class="results-grid">
+                    <div class="metric-card profit">
+                        <div class="metric-icon">💰</div>
+                        <div class="metric-value" id="resProfitUnit">R$ 0</div>
+                        <div class="metric-label">Lucro / Unidade</div>
+                    </div>
+                    <div class="metric-card profit">
+                        <div class="metric-icon">📈</div>
+                        <div class="metric-value" id="resMargin">0%</div>
+                        <div class="metric-label">Margem de Lucro</div>
+                    </div>
+                    <div class="metric-card neutral">
+                        <div class="metric-icon">📦</div>
+                        <div class="metric-value" id="resBreakEven">0</div>
+                        <div class="metric-label">Ponto de Equilíbrio</div>
+                    </div>
+                    <div class="metric-card warning">
+                        <div class="metric-icon">💵</div>
+                        <div class="metric-value" id="resTotalProfit">R$ 0</div>
+                        <div class="metric-label">Lucro Total / Mês</div>
+                    </div>
+                    <div class="metric-card neutral">
+                        <div class="metric-icon">📊</div>
+                        <div class="metric-value" id="resRevenue">R$ 0</div>
+                        <div class="metric-label">Receita Total / Mês</div>
+                    </div>
+                    <div class="metric-card loss">
+                        <div class="metric-icon">🚫</div>
+                        <div class="metric-value" id="resMinPrice">R$ 0</div>
+                        <div class="metric-label">Preço Mínimo Viável</div>
+                    </div>
+                </div>
+
+                <!-- Breakdown -->
+                <div class="breakdown" style="margin-top:24px;">
+                    <div class="breakdown-row">
+                        <span class="label">📦 Receita por Unidade</span>
+                        <span class="value" id="brRevenue">R$ 0,00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">🏭 Custo de Aquisição</span>
+                        <span class="value negative" id="brAcquisition">- R$ 0,00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">📦 Embalagem + Etiqueta + Frete</span>
+                        <span class="value negative" id="brPackaging">- R$ 0,00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">🏷️ Comissão Shopee</span>
+                        <span class="value negative" id="brCommission">- R$ 0,00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">💳 Taxa de Transação</span>
+                        <span class="value negative" id="brTransaction">- R$ 0,00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">🎁 Taxa de Serviço (Frete Grátis)</span>
+                        <span class="value negative" id="brService">- R$ 0,00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">📋 Imposto (Simples/MEI)</span>
+                        <span class="value negative" id="brTax">- R$ 0,00</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span class="label">📌 Taxa Fixa (se aplicável)</span>
+                        <span class="value negative" id="brFixed">- R$ 0,00</span>
+                    </div>
+                    <div class="breakdown-row total">
+                        <span class="label">✅ LUCRO POR UNIDADE</span>
+                        <span class="value positive" id="brProfit">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Barras -->
+                <div class="chart-container">
+                    <h4 style="margin-bottom:15px; font-size:0.9rem;">📊 Distribuição do Preço de Venda</h4>
+                    <div class="bar-chart" id="barChart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: ROAS & ADS -->
+    <div id="tab-roas" class="tab-content">
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon purple">🎯</div>
+                    <div>
+                        <div class="card-title">Calculadora de ROAS</div>
+                        <div class="card-subtitle">Return on Ad Spend - Shopee Ads</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Investimento em Ads (R$/mês)
+                        <span class="tooltip"><span class="tip-icon">?</span><span class="tip-text">Valor total gasto em Shopee Ads (Busca + Descoberta)</span></span>
+                    </label>
+                    <div class="input-wrapper has-prefix">
+                        <span class="prefix">R$</span>
+                        <input type="number" id="adSpend" step="0.01" min="0" placeholder="500,00">
+                    </div>
+                </div>
+
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Receita Gerada pelos Ads (R$)</label>
+                        <div class="input-wrapper has-prefix">
+                            <span class="prefix">R$</span>
+                            <input type="number" id="adRevenue" step="0.01" min="0" placeholder="2500,00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Vendas via Ads (unid.)</label>
+                        <input type="number" id="adSales" min="0" placeholder="50">
+                    </div>
+                </div>
+
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>CPC Médio (R$)
+                            <span class="tooltip"><span class="tip-icon">?</span><span class="tip-text">Custo por clique médio dos seus anúncios</span></span>
+                        </label>
+                        <div class="input-wrapper has-prefix">
+                            <span class="prefix">R$</span>
+                            <input type="number" id="cpc" step="0.01" min="0" placeholder="0,35">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Taxa de Conversão (%)</label>
+                        <div class="input-wrapper has-suffix">
+                            <input type="number" id="convRate" step="0.1" min="0" max="100" placeholder="3">
+                            <span class="suffix">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Custo do Produto (usar da aba Calculadora?)</label>
+                    <select id="useCalcCost">
+                        <option value="yes">Sim, usar dados da Calculadora</option>
+                        <option value="no">Não, inserir manualmente</option>
+                    </select>
+                </div>
+
+                <div id="manualCostSection" class="hidden">
+                    <div class="inline-fields">
+                        <div class="form-group">
+                            <label>Custo Total por Unidade (R$)</label>
+                            <div class="input-wrapper has-prefix">
+                                <span class="prefix">R$</span>
+                                <input type="number" id="manualUnitCost" step="0.01" min="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Preço de Venda (R$)</label>
+                            <div class="input-wrapper has-prefix">
+                                <span class="prefix">R$</span>
+                                <input type="number" id="manualSalePrice" step="0.01" min="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="calculateROAS()">🎯 Calcular ROAS</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon green">📊</div>
+                    <div>
+                        <div class="card-title">Resultado ROAS</div>
+                        <div class="card-subtitle">Análise de performance dos anúncios</div>
+                    </div>
+                </div>
+
+                <div class="roas-display">
+                    <div class="roas-label">ROAS (Retorno sobre Investimento em Ads)</div>
+                    <div class="roas-value" id="roasValue">0.0x</div>
+                    <div class="roas-status" id="roasStatus">Aguardando cálculo...</div>
+                </div>
+
+                <div class="results-grid" style="grid-template-columns: 1fr 1fr;">
+                    <div class="metric-card neutral">
+                        <div class="metric-value" id="roasCPA">R$ 0</div>
+                        <div class="metric-label">CPA (Custo/Aquisição)</div>
+                    </div>
+                    <div class="metric-card neutral">
+                        <div class="metric-value" id="roasProfit">R$ 0</div>
+                        <div class="metric-label">Lucro c/ Ads</div>
+                    </div>
+                    <div class="metric-card warning">
+                        <div class="metric-value" id="roasMargin">0%</div>
+                        <div class="metric-label">Margem c/ Ads</div>
+                    </div>
+                    <div class="metric-card neutral">
+                        <div class="metric-value" id="roasBreakEven">R$ 0</div>
+                        <div class="metric-label">ROAS Mínimo</div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning" style="margin-top:20px;">
+                    <span>⚡</span>
+                    <span><strong>Referência Shopee:</strong> ROAS &gt; 5x = Excelente | 3-5x = Bom | 1-3x = Atenção | &lt; 1x = Prejuízo</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: CENÁRIOS -->
+    <div id="tab-scenarios" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon yellow">📈</div>
+                <div>
+                    <div class="card-title">Análise de Cenários</div>
+                    <div class="card-subtitle">Simule pessimista, realista e otimista (use dados da Calculadora)</div>
+                </div>
+            </div>
+
+            <div class="inline-fields" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom:20px;">
+                <div class="form-group">
+                    <label>Volume Pessimista (unid/mês)</label>
+                    <input type="number" id="volPessimist" min="0" value="30">
+                </div>
+                <div class="form-group">
+                    <label>Volume Realista (unid/mês)</label>
+                    <input type="number" id="volRealist" min="0" value="100">
+                </div>
+                <div class="form-group">
+                    <label>Volume Otimista (unid/mês)</label>
+                    <input type="number" id="volOptimist" min="0" value="300">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="calculateScenarios()">📈 Gerar Cenários</button>
+
+            <div id="scenariosResult" class="scenario-grid hidden" style="margin-top:24px;"></div>
+        </div>
+    </div>
+
+    <!-- TAB 4: PRECIFICAÇÃO -->
+    <div id="tab-pricing" class="tab-content">
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon green">💲</div>
+                    <div>
+                        <div class="card-title">Calculadora de Preço Ideal</div>
+                        <div class="card-subtitle">Descubra o preço mínimo e ideal de venda</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Margem de Lucro Desejada (%)</label>
+                    <div class="input-wrapper has-suffix">
+                        <input type="number" id="desiredMargin" step="1" min="0" max="90" value="30">
+                        <span class="suffix">%</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Custo Total do Produto (R$)
+                        <span class="tooltip"><span class="tip-icon">?</span><span class="tip-text">Aquisição + embalagem + etiqueta + frete</span></span>
+                    </label>
+                    <div class="input-wrapper has-prefix">
+                        <span class="prefix">R$</span>
+                        <input type="number" id="totalProductCost" step="0.01" min="0" placeholder="25,00">
+                    </div>
+                </div>
+
+                <div class="inline-fields">
+                    <div class="form-group">
+                        <label>Comissão + Transação + Serviço (%)</label>
+                        <div class="input-wrapper has-suffix">
+                            <input type="number" id="totalFeesPercent" step="0.1" min="0" value="24">
+                            <span class="suffix">%</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Imposto (%)</label>
+                        <div class="input-wrapper has-suffix">
+                            <input type="number" id="pricingTax" step="0.1" min="0" value="6">
+                            <span class="suffix">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Custo de Ads por Unidade (R$) - Opcional</label>
+                    <div class="input-wrapper has-prefix">
+                        <span class="prefix">R$</span>
+                        <input type="number" id="adCostPerUnit" step="0.01" min="0" value="0">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculatePricing()">💲 Calcular Preço Ideal</button>
+
+                <div id="pricingResult" class="hidden" style="margin-top:20px;">
+                    <div class="results-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="metric-card loss">
+                            <div class="metric-icon">🚫</div>
+                            <div class="metric-value" id="priceMin">R$ 0</div>
+                            <div class="metric-label">Preço Mínimo (empate)</div>
+                        </div>
+                        <div class="metric-card profit">
+                            <div class="metric-icon">✅</div>
+                            <div class="metric-value" id="priceIdeal">R$ 0</div>
+                            <div class="metric-label">Preço Ideal (margem alvo)</div>
+                        </div>
+                    </div>
+                    <div class="alert alert-success" style="margin-top:15px;">
+                        <span>💡</span>
+                        <span id="pricingTip">Dica de precificação aparecerá aqui.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon orange">📋</div>
+                    <div>
+                        <div class="card-title">Fórmula de Precificação</div>
+                        <div class="card-subtitle">Como o preço é calculado</div>
+                    </div>
+                </div>
+
+                <div style="background:var(--dark); padding:20px; border-radius:12px; font-family:monospace; font-size:0.82rem; line-height:2;">
+                    <div style="color:var(--shopee-light);">/* FÓRMULA SHOPEE */</div>
+                    <div>Preço = Custo_Total ÷ (1 - Taxas% - Imposto% - Margem%)</div>
+                    <br>
+                    <div style="color:var(--text-muted);">Onde:</div>
+                    <div>• Custo_Total = Aquisição + Emb. + Etiqueta + Frete + Ads</div>
+                    <div>• Taxas% = Comissão + Transação + Serviço</div>
+                    <div>• Imposto% = Simples Nacional / MEI</div>
+                    <div>• Margem% = Lucro desejado</div>
+                    <br>
+                    <div style="color:var(--warning);">⚠️ Se (Taxas + Imposto + Margem) ≥ 100% → INVIÁVEL</div>
+                </div>
+
+                <div class="alert alert-info" style="margin-top:15px;">
+                    <span>📌</span>
+                    <span><strong>Dica Pro:</strong> Na Shopee, reserve pelo menos 30% do preço para taxas (comissão + transação + serviço). Margem saudável: 20-40%.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: SALVOS -->
+    <div id="tab-saved" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon blue">📁</div>
+                <div>
+                    <div class="card-title">Produtos Salvos</div>
+                    <div class="card-subtitle">Seu portfólio de análises</div>
+                </div>
+            </div>
+            <div id="savedProductsList">
+                <div class="alert alert-info">
+                    <span>📦</span>
+                    <span>Nenhum produto salvo ainda. Faça uma análise na aba "Calculadora" e clique em "Salvar".</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="watermark">
+        © 2026 ShopeeCalc Pro — Calculadora de Lucro & ROAS para Shopee Brasil<br>
+        Desenvolvido com ❤️ para vendedores de marketplace
+    </div>
+</div>
+
+<script>
+    // ==================== TAB NAVIGATION ====================
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-' + tabName).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // ==================== CATEGORY FEES ====================
+    function updateCategoryFees() {
+        const select = document.getElementById('shopeeCategory');
+        const rate = parseFloat(select.value);
+        document.getElementById('commissionRate').value = rate;
+    }
+
+    // ==================== FIXED COSTS ====================
+    function addFixedCost() {
+        const container = document.getElementById('fixedCostsList');
+        const div = document.createElement('div');
+        div.className = 'inline-fields';
+        div.style.marginBottom = '10px';
+        div.innerHTML = `
+            <div class="form-group">
+                <input type="text" class="fc-desc" placeholder="Descrição...">
+            </div>
+            <div class="form-group" style="display:flex; gap:8px;">
+                <div class="input-wrapper has-prefix" style="flex:1">
+                    <span class="prefix">R$</span>
+                    <input type="number" class="fc-value" step="0.01" min="0" value="0">
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()">✕</button>
+            </div>
+        `;
+        container.appendChild(div);
+    }
+
+    function getTotalFixedCosts() {
+        let total = 0;
+        document.querySelectorAll('.fc-value').forEach(input => {
+            total += parseFloat(input.value) || 0;
+        });
+        return total;
+    }
+
+    // ==================== MAIN CALCULATION ====================
+    let lastCalculation = null;
+
+    function calculate() {
+        const salePrice = parseFloat(document.getElementById('salePrice').value) || 0;
+        const acquisitionCost = parseFloat(document.getElementById('acquisitionCost').value) || 0;
+        const packagingCost = parseFloat(document.getElementById('packagingCost').value) || 0;
+        const labelCost = parseFloat(document.getElementById('labelCost').value) || 0;
+        const shippingCost = parseFloat(document.getElementById('shippingCost').value) || 0;
+        const monthlyVolume = parseInt(document.getElementById('monthlyVolume').value) || 1;
+        const commissionRate = parseFloat(document.getElementById('commissionRate').value) / 100 || 0;
+        const transactionFee = parseFloat(document.getElementById('transactionFee').value) / 100 || 0;
+        const serviceFee = parseFloat(document.getElementById('serviceFee').value) / 100 || 0;
+        const taxRate = parseFloat(document.getElementById('taxRate').value) / 100 || 0;
+        const fixedFee = parseFloat(document.getElementById('fixedFee').value) || 0;
+        const fixedCosts = getTotalFixedCosts();
+
+        if (salePrice <= 0 || acquisitionCost <= 0) {
+            alert('⚠️ Preencha pelo menos o Preço de Venda e o Custo de Aquisição!');
+            return;
+        }
+
+        // Cálculos
+        const variableCost = acquisitionCost + packagingCost + labelCost + shippingCost;
+        const commission = salePrice * commissionRate;
+        const transaction = salePrice * transactionFee;
+        const service = salePrice * serviceFee;
+        const tax = salePrice * taxRate;
+        const totalFees = commission + transaction + service + tax + fixedFee;
+        const totalCostPerUnit = variableCost + totalFees;
+        const profitPerUnit = salePrice - totalCostPerUnit;
+        const contributionMargin = salePrice - variableCost;
+        const totalRevenue = salePrice * monthlyVolume;
+        const totalVariableCost = totalCostPerUnit * monthlyVolume;
+        const grossProfit = profitPerUnit * monthlyVolume;
+        const netProfit = grossProfit - fixedCosts;
+        const profitMargin = (netProfit / totalRevenue) * 100;
+        const breakEven = fixedCosts > 0 ? Math.ceil(fixedCosts / (profitPerUnit > 0 ? profitPerUnit : 1)) : 0;
+
+        // Preço mínimo (empate)
+        const totalPercentFees = commissionRate + transactionFee + serviceFee + taxRate;
+        const minPrice = (variableCost + fixedFee) / (1 - totalPercentFees);
+
+        // Salvar para uso em outras abas
+        lastCalculation = {
+            salePrice, acquisitionCost, packagingCost, labelCost, shippingCost,
+            monthlyVolume, commissionRate, transactionFee, serviceFee, taxRate,
+            fixedFee, fixedCosts, variableCost, totalFees, profitPerUnit,
+            netProfit, profitMargin, breakEven, minPrice, totalRevenue,
+            commission, transaction, service, tax, totalCostPerUnit,
+            productName: document.getElementById('productName').value || 'Produto'
+        };
+
+        // Atualizar UI
+        document.getElementById('resultsSection').classList.remove('hidden');
+        document.getElementById('resultProductName').textContent = lastCalculation.productName;
+
+        document.getElementById('resProfitUnit').textContent = formatCurrency(profitPerUnit);
+        document.getElementById('resMargin').textContent = profitMargin.toFixed(1) + '%';
+        document.getElementById('resBreakEven').textContent = breakEven + ' unid.';
+        document.getElementById('resTotalProfit').textContent = formatCurrency(netProfit);
+        document.getElementById('resRevenue').textContent = formatCurrency(totalRevenue);
+        document.getElementById('resMinPrice').textContent = formatCurrency(minPrice);
+
+        // Breakdown
+        document.getElementById('brRevenue').textContent = formatCurrency(salePrice);
+        document.getElementById('brAcquisition').textContent = '- ' + formatCurrency(acquisitionCost);
+        document.getElementById('brPackaging').textContent = '- ' + formatCurrency(packagingCost + labelCost + shippingCost);
+        document.getElementById('brCommission').textContent = '- ' + formatCurrency(commission);
+        document.getElementById('brTransaction').textContent = '- ' + formatCurrency(transaction);
+        document.getElementById('brService').textContent = '- ' + formatCurrency(service);
+        document.getElementById('brTax').textContent = '- ' + formatCurrency(tax);
+        document.getElementById('brFixed').textContent = '- ' + formatCurrency(fixedFee);
+        document.getElementById('brProfit').textContent = formatCurrency(profitPerUnit);
+
+        // Colorir métricas
+        const profitCard = document.getElementById('resProfitUnit').parentElement;
+        profitCard.className = 'metric-card ' + (profitPerUnit >= 0 ? 'profit' : 'loss');
+
+        const marginCard = document.getElementById('resMargin').parentElement;
+        marginCard.className = 'metric-card ' + (profitMargin >= 15 ? 'profit' : profitMargin >= 5 ? 'warning' : 'loss');
+
+        // Gráfico de barras
+        renderBarChart(salePrice, acquisitionCost, packagingCost + labelCost + shippingCost, commission, transaction, service, tax, fixedFee, profitPerUnit);
+
+        // Scroll to results
+        document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ==================== BAR CHART ====================
+    function renderBarChart(price, acq, pack, comm, trans, serv, tax, fixed, profit) {
+        const items = [
+            { label: 'Custo Prod.', value: acq, color: '#e94560' },
+            { label: 'Emb/Frete', value: pack, color: '#ff6b6b' },
+            { label: 'Comissão', value: comm, color: '#EE4D2D' },
+            { label: 'Transação', value: trans, color: '#ff9f43' },
+            { label: 'Serviço', value: serv, color: '#feca57' },
+            { label: 'Imposto', value: tax, color: '#48dbfb' },
+            { label: 'Taxa Fixa', value: fixed, color: '#a29bfe' },
+            { label: 'LUCRO', value: Math.max(profit, 0), color: '#00c853' }
+        ];
+
+        const maxVal = Math.max(...items.map(i => i.value), 1);
+        const chart = document.getElementById('barChart');
+        chart.innerHTML = '';
+
+        items.forEach(item => {
+            if (item.value <= 0) return;
+            const height = (item.value / maxVal) * 130;
+            const div = document.createElement('div');
+            div.className = 'bar-item';
+            div.innerHTML = `
+                <div class="bar-value" style="color:${item.color}">${formatCurrencyShort(item.value)}</div>
+                <div class="bar" style="height:${height}px; background:${item.color};"></div>
+                <div class="bar-label">${item.label}</div>
+            `;
+            chart.appendChild(div);
+        });
+    }
+
+    // ==================== ROAS CALCULATION ====================
+    function calculateROAS() {
+        const adSpend = parseFloat(document.getElementById('adSpend').value) || 0;
+        const adRevenue = parseFloat(document.getElementById('adRevenue').value) || 0;
+        const adSales = parseInt(document.getElementById('adSales').value) || 0;
+        const cpc = parseFloat(document.getElementById('cpc').value) || 0;
+        const convRate = parseFloat(document.getElementById('convRate').value) / 100 || 0;
+
+        if (adSpend <= 0) {
+            alert('⚠️ Informe o investimento em Ads!');
+            return;
+        }
+
+        const roas = adRevenue / adSpend;
+        const cpa = adSales > 0 ? adSpend / adSales : 0;
+
+        // Custo por unidade com ads
+        let unitCost = 0;
+        let unitPrice = 0;
+
+        if (document.getElementById('useCalcCost').value === 'yes' && lastCalculation) {
+            unitCost = lastCalculation.totalCostPerUnit;
+            unitPrice = lastCalculation.salePrice;
+        } else {
+            unitCost = parseFloat(document.getElementById('manualUnitCost').value) || 0;
+            unitPrice = parseFloat(document.getElementById('manualSalePrice').value) || 0;
+        }
+
+        const adCostPerUnit = adSales > 0 ? adSpend / adSales : 0;
+        const profitWithAds = adSales > 0 ? (adRevenue - (unitCost * adSales) - adSpend) : 0;
+        const marginWithAds = adRevenue > 0 ? (profitWithAds / adRevenue) * 100 : 0;
+
+        // ROAS mínimo para não ter prejuízo
+        const minRoas = unitPrice > 0 ? (unitCost / unitPrice) + 1 : 0;
+
+        // Update UI
+        document.getElementById('roasValue').textContent = roas.toFixed(2) + 'x';
+
+        const statusEl = document.getElementById('roasStatus');
+        if (roas >= 5) {
+            statusEl.textContent = '🚀 EXCELENTE - Altamente lucrativo!';
+            statusEl.className = 'roas-status excellent';
+        } else if (roas >= 3) {
+            statusEl.textContent = '✅ BOM - Performance saudável';
+            statusEl.className = 'roas-status good';
+        } else if (roas >= 1) {
+            statusEl.textContent = '⚠️ ATENÇÃO - Margem apertada';
+            statusEl.className = 'roas-status warning';
+        } else {
+            statusEl.textContent = '🚨 PREJUÍZO - Revise a campanha!';
+            statusEl.className = 'roas-status bad';
+        }
+
+        document.getElementById('roasCPA').textContent = formatCurrency(cpa);
+        document.getElementById('roasProfit').textContent = formatCurrency(profitWithAds);
+        document.getElementById('roasMargin').textContent = marginWithAds.toFixed(1) + '%';
+        document.getElementById('roasBreakEven').textContent = minRoas.toFixed(2) + 'x';
+    }
+
+    // Toggle manual cost section
+    document.getElementById('useCalcCost').addEventListener('change', function() {
+        document.getElementById('manualCostSection').classList.toggle('hidden', this.value === 'yes');
+    });
+
+    // ==================== SCENARIOS ====================
+    function calculateScenarios() {
+        if (!lastCalculation) {
+            alert('⚠️ Faça primeiro um cálculo na aba "Calculadora"!');
+            return;
+        }
+
+        const volumes = [
+            { label: '🔴 Pessimista', vol: parseInt(document.getElementById('volPessimist').value) || 0, class: 'pessimist' },
+            { label: '🟡 Realista', vol: parseInt(document.getElementById('volRealist').value) || 0, class: 'realist' },
+            { label: '🟢 Otimista', vol: parseInt(document.getElementById('volOptimist').value) || 0, class: 'optimist' }
+        ];
+
+        const container = document.getElementById('scenariosResult');
+        container.innerHTML = '';
+        container.classList.remove('hidden');
+
+        volumes.forEach(sc => {
+            const revenue = lastCalculation.salePrice * sc.vol;
+            const totalVarCost = lastCalculation.totalCostPerUnit * sc.vol;
+            const grossProfit = (lastCalculation.profitPerUnit * sc.vol);
+            const netProfit = grossProfit - lastCalculation.fixedCosts;
+            const margin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
+
+            const card = document.createElement('div');
+            card.className = `scenario-card ${sc.class}`;
+            card.innerHTML = `
+                <h4>${sc.label}</h4>
+                <div style="font-size:0.82rem; color:var(--text-muted); line-height:2;">
+                    <div>📦 Volume: <strong style="color:var(--text-light)">${sc.vol} unid/mês</strong></div>
+                    <div>💵 Receita: <strong style="color:var(--text-light)">${formatCurrency(revenue)}</strong></div>
+                    <div>📉 Custos Variáveis: <strong style="color:var(--accent)">${formatCurrency(totalVarCost)}</strong></div>
+                    <div>🏢 Custos Fixos: <strong style="color:var(--accent)">${formatCurrency(lastCalculation.fixedCosts)}</strong></div>
+                    <div class="section-divider"></div>
+                    <div>💰 Lucro Líquido: <strong style="color:${netProfit >= 0 ? 'var(--success)' : 'var(--accent)'}">${formatCurrency(netProfit)}</strong></div>
+                    <div>📊 Margem: <strong style="color:${margin >= 15 ? 'var(--success)' : margin >= 5 ? 'var(--warning)' : 'var(--accent)'}">${margin.toFixed(1)}%</strong></div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // ==================== PRICING ====================
+    function calculatePricing() {
+        const desiredMargin = parseFloat(document.getElementById('desiredMargin').value) / 100 || 0;
+        const totalCost = parseFloat(document.getElementById('totalProductCost').value) || 0;
+        const totalFees = parseFloat(document.getElementById('totalFeesPercent').value) / 100 || 0;
+        const tax = parseFloat(document.getElementById('pricingTax').value) / 100 || 0;
+        const adCost = parseFloat(document.getElementById('adCostPerUnit').value) || 0;
+
+        if (totalCost <= 0) {
+            alert('⚠️ Informe o custo total do produto!');
+            return;
+        }
+
+        const totalDeductions = totalFees + tax + desiredMargin;
+
+        if (totalDeductions >= 1) {
+            alert('🚨 INVIÁVEL! A soma de taxas + imposto + margem é ≥ 100%. Reduza algum valor.');
+            return;
+        }
+
+        const fullCost = totalCost + adCost;
+        const idealPrice = fullCost / (1 - totalDeductions);
+        const minPrice = fullCost / (1 - totalFees - tax); // margem 0%
+
+        document.getElementById('pricingResult').classList.remove('hidden');
+        document.getElementById('priceMin').textContent = formatCurrency(minPrice);
+        document.getElementById('priceIdeal').textContent = formatCurrency(idealPrice);
+
+        let tip = '';
+        if (idealPrice < 20) {
+            tip = `⚠️ Preço muito baixo (R$${idealPrice.toFixed(2)}). Na Shopee, itens abaixo de R$10 pagam taxa fixa de R$4. Considere kits ou combos para aumentar o ticket médio.`;
+        } else if (idealPrice > 200) {
+            tip = `💡 Preço alto (R$${idealPrice.toFixed(2)}). Para itens acima de R$200, considere parcelamento e frete grátis para aumentar conversão. Verifique a concorrência.`;
+        } else {
+            tip = `✅ Preço saudável! Com R$${idealPrice.toFixed(2)}, você mantém ${(desiredMargin*100).toFixed(0)}% de margem após todas as taxas Shopee. Monitore a concorrência semanalmente.`;
+        }
+        document.getElementById('pricingTip').textContent = tip;
+    }
+
+    // ==================== SAVE / LOAD ====================
+    function saveProduct() {
+        if (!lastCalculation) {
+            alert('⚠️ Faça um cálculo primeiro!');
+            return;
+        }
+
+        let saved = JSON.parse(localStorage.getItem('shopeeCalcProducts') || '[]');
+        const product = {
+            ...lastCalculation,
+            id: Date.now(),
+            savedAt: new Date().toLocaleString('pt-BR')
+        };
+        saved.push(product);
+        localStorage.setItem('shopeeCalcProducts', JSON.stringify(saved));
+        alert('✅ Produto salvo com sucesso!');
+        renderSavedProducts();
+    }
+
+    function renderSavedProducts() {
+        const saved = JSON.parse(localStorage.getItem('shopeeCalcProducts') || '[]');
+        const container = document.getElementById('savedProductsList');
+
+        if (saved.length === 0) {
+            container.innerHTML = `<div class="alert alert-info"><span>📦</span><span>Nenhum produto salvo ainda.</span></div>`;
+            return;
+        }
+
+        container.innerHTML = '<div class="product-list">' + saved.map(p => `
+            <div class="product-item">
+                <div class="product-info">
+                    <h4>${p.productName}</h4>
+                    <p>Venda: ${formatCurrency(p.salePrice)} | Lucro/unid: ${formatCurrency(p.profitPerUnit)} | Margem: ${p.profitMargin.toFixed(1)}% | Salvo: ${p.savedAt}</p>
+                </div>
+                <div class="product-actions">
+                    <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">🗑️</button>
+                </div>
+            </div>
+        `).join('') + '</div>';
+    }
+
+    function deleteProduct(id) {
+        let saved = JSON.parse(localStorage.getItem('shopeeCalcProducts') || '[]');
+        saved = saved.filter(p => p.id !== id);
+        localStorage.setItem('shopeeCalcProducts', JSON.stringify(saved));
+        renderSavedProducts();
+    }
+
+    // ==================== UTILITIES ====================
+    function formatCurrency(value) {
+        return 'R$ ' + value.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function formatCurrencyShort(value) {
+        if (value >= 1000) return 'R$' + (value/1000).toFixed(1) + 'k';
+        return 'R$' + value.toFixed(0);
+    }
+
+    function clearAll() {
+        if (confirm('🗑️ Limpar todos os campos?')) {
+            document.querySelectorAll('input[type="number"], input[type="text"]').forEach(i => {
+                if (!i.classList.contains('fc-desc') && !i.classList.contains('fc-value')) {
+                    i.value = '';
+                }
+            });
+            document.getElementById('resultsSection').classList.add('hidden');
+            lastCalculation = null;
+        }
+    }
+
+    // Init
+    renderSavedProducts();
+</script>
+
+</body>
+</html>
